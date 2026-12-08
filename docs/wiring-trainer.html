@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn ESP32 Wiring</title>
+<meta name="claude:search" content="An interactive beginner trainer for wiring a joystick to an ESP32 on a breadboard. Tap holes to see which ones are connected inside, tap the ESP32's legs to learn what each one does, then practise placing five coloured wires with instant feedback, and finish with a real-life checklist. Feels like a hands-on electronics kit tutorial or a breadboard simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, friendly first-time maker lesson
+   IDEA a breadboard simulator on a workbench: touch it and it answers
+   PICTURE the breadboard, ESP32 and joystick drawn hole for hole, live
+   COLOUR and TYPE grey bench, ink, real wire colours, green right / red danger; Manrope
+   LAYOUT four lesson tabs; board left, lesson panel right; stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#14171a);--ink:light-dark(#14171a,#eceff2);--mute:light-dark(#5a616a,#a6aeb7);--card:light-dark(#fff,#1e2226);--rule:light-dark(#d6dade,#30363c);--ok:light-dark(#0f7a3e,#4fd08a);--okbg:light-dark(#e3f6ea,#143323);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fde7e5,#3a1714);--tip:light-dark(#eef3ff,#1a2233)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-weight:800;font-size:22px;margin:0 0 8px}
+p{margin:0 0 10px}
+.lede{color:var(--mute);max-width:66ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.tabs button{font:700 15px Manrope,sans-serif;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,.wl button:focus-visible,.btn:focus-visible{outline:3px solid #1e88e5;outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.fig{background:#e6e8eb;border:1px solid #cfd3d8;border-radius:12px;padding:8px;position:sticky;top:12px}
+.fig svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.msg{border-radius:10px;padding:12px 14px;margin:12px 0;background:var(--tip);font-size:15px;min-height:48px}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+.msg.bad{background:var(--badbg);color:var(--bad)}
+.msg b{font-weight:800}
+.wl{display:grid;gap:8px;margin:12px 0}
+.wl button{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;font:600 15px Manrope,sans-serif;min-height:48px;padding:8px 12px;border-radius:10px;border:2px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+.wl button[aria-pressed=true]{border-color:var(--ink)}
+.wl .dot{width:18px;height:18px;border-radius:4px;border:1px solid #0004}
+.wl .st{font-size:13px;color:var(--mute);white-space:nowrap}
+.wl .done .st{color:var(--ok);font-weight:800}
+.bar{height:10px;background:var(--rule);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.btn{font:700 15px Manrope,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+ul.chk{list-style:none;padding:0;margin:10px 0}
+ul.chk li{margin-bottom:8px}
+ul.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ul.chk input{width:22px;height:22px;flex:none;margin-top:1px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--rule)}
+th{font-size:13px;color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+.pinlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pinlist span{font-size:13px;font-weight:700;padding:4px 8px;border-radius:6px;background:var(--tip)}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.fig{position:static}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+  <h1>Learn to wire your ESP32 joystick</h1>
+  <p class="lede">Four short lessons. Tap the drawing to try things. Nothing here can break, so experiment freely. The ESP32 is drawn the way you placed it: USB pointing down, toward you.</p>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-s="1" aria-selected="true">1. Breadboard secret</button>
+    <button role="tab" data-s="2" aria-selected="false">2. Meet the ESP32</button>
+    <button role="tab" data-s="3" aria-selected="false">3. Practise wiring</button>
+    <button role="tab" data-s="4" aria-selected="false">4. Do it for real</button>
+  </div>
+
+  <div class="grid">
+    <div class="fig"><svg id="sv" viewBox="0 0 440 660" role="img" aria-label="Interactive breadboard"></svg></div>
+
+    <div class="panel">
+      <div data-p="1">
+        <h2>The breadboard's secret: holes hold hands</h2>
+        <p>Inside the plastic, metal strips join some holes together. Anything pushed into joined holes is connected, like holding hands.</p>
+        <p><b>Tap any hole</b> on the drawing and watch which holes light up.</p>
+        <div class="msg" id="m1">Tap a hole to see its friends.</div>
+        <p class="small">Rule to remember: in each row, the 5 holes on one side of the middle gap are joined. The gap is a river: holes across it are <b>not</b> joined. The long outer strips (power rails) run top to bottom; we don't use them today.</p>
+        <p class="small">The letters are drawn <b>J to A</b>, left to right, just like your breadboard. Your row numbers may run in a different direction on each half. That's fine: the holes work the same way.</p>
+      </div>
+
+      <div data-p="2" hidden>
+        <h2>Meet the ESP32's legs</h2>
+        <p>The ESP32 sits across the river, so its left legs and right legs land on different sides. Every leg has a name printed next to it.</p>
+        <p><b>Tap any leg</b> (the gold dots) to learn what it does. The five with rings are the ones we use.</p>
+        <div class="msg" id="m2">Tap a gold leg.</div>
+        <div class="pinlist"><span>D33</span><span>GND</span><span>D34</span><span>D35</span><span>D32</span></div>
+      </div>
+
+      <div data-p="3" hidden>
+        <h2>Practise placing the 5 wires</h2>
+        <p>Pick a wire below, then <b>tap the empty hole</b> where it should go. The hole must hold hands with the right ESP32 leg.</p>
+        <div class="bar"><i id="pb"></i></div>
+        <p class="small" id="pc">0 of 5 placed</p>
+        <div class="wl" id="wl"></div>
+        <div class="msg" id="m3">Start with the yellow wire.</div>
+        <button class="btn" id="reset" type="button">Start over</button>
+      </div>
+
+      <div data-p="4" hidden>
+        <h2>Now on your real breadboard</h2>
+        <p>The drawing shows the finished wiring. Tick each step as you do it.</p>
+        <ul class="chk" id="chk"></ul>
+        <div class="msg" id="m4">0 of 7 done.</div>
+        <h2 style="margin-top:18px">Prefer no breadboard?</h2>
+        <p>Skip the breadboard. Use <b>female-to-female</b> wires straight from the joystick to the ESP32's legs:</p>
+        <table>
+          <thead><tr><th>Joystick</th><th>ESP32 leg</th></tr></thead>
+          <tbody><tr><td>GND</td><td>GND</td></tr><tr><td>+5V</td><td>3V3</td></tr><tr><td>VRx</td><td>D34</td></tr><tr><td>VRy</td><td>D35</td></tr><tr><td>SW</td><td>D32</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<script>
+{
+const sv=document.getElementById('sv');
+const COLS='JIHGFEDCBA'.split(''); // matches the user's board: J on the left, A on the right
+const CX=[100,122,144,166,188,252,274,296,318,340];
+const RX=[40,58,382,400];
+const ROWS=20, E0=4, E1=18, ry=r=>50+(r-1)*24;
+const LP=['EN','VP','VN','D34','D35','D32','D33','D25','D26','D27','D14','D12','D13','GND','VIN'];
+const RP=['D23','D22','TX0','RX0','D21','D19','D18','D5','TX2','RX2','D4','D2','D15','GND','3V3'];
+const NEED=new Set(['D33','GND','D34','D35','D32']);
+const INFO={
+ '3V3':['','<b>3V3</b> gives out 3.3 volts. It would normally power the joystick, but on your breadboard its row has no free hole, so we use <b>D33</b> instead.'],
+ 'D33':['ok','<b>D33</b> is told by our code to give out 3.3 volts, so it powers the joystick. This is where the <b>red</b> wire goes.'],
+ 'GND':['ok','<b>GND</b> is ground, the path electricity returns along. Every circuit needs one. The <b>black</b> wire goes beside a GND leg.'],
+ 'VIN':['bad','<b>VIN</b> takes in 5 volts. <b>Never</b> connect the joystick here: 5V would flow back into a pin that only handles 3.3V and can damage the ESP32.'],
+ 'D34':['ok','<b>D34</b> measures a voltage. The joystick\'s <b>left / right</b> signal comes here: the <b>yellow</b> wire.'],
+ 'D35':['ok','<b>D35</b> measures a voltage. The joystick\'s <b>up / down</b> signal comes here: the <b>blue</b> wire.'],
+ 'D32':['ok','<b>D32</b> notices when the stick is <b>pressed in</b> like a button: the <b>green</b> wire.'],
+ 'EN':['','<b>EN</b> is reset. It restarts the board, like the little EN button. Not used here.'],
+ 'TX0':['','<b>TX0</b> sends data to your laptop over USB. Leave it free.'],
+ 'RX0':['','<b>RX0</b> receives data from your laptop over USB. Leave it free.']
+};
+const W=[
+ {k:'VRx',n:'Yellow',c:'#f2b705',t:'D34',lane:76},
+ {k:'VRy',n:'Blue',c:'#1e88e5',t:'D35',lane:82},
+ {k:'SW',n:'Green',c:'#2e9e4f',t:'D32',lane:88},
+ {k:'GND',n:'Black',c:'#222',t:'GND',lane:70,lane2:368},
+ {k:'+5V',n:'Red',c:'#e53935',t:'D33',lane:94}
+];
+const JY=596, JP={'GND':150,'+5V':185,'VRx':220,'VRy':255,'SW':290};
+const SOLN={VRx:[0,7],VRy:[0,8],SW:[0,9],GND:[0,17],'+5V':[0,10]};
+let step=1, sel1=null, sel2=null, placed={}, cur=0;
+
+const inEsp=r=>r>=E0&&r<=E1;
+const pinAt=(ci,r)=>inEsp(r)?(ci==1?LP[r-E0]:ci==8?RP[r-E0]:null):null;
+const covered=(ci,r)=>inEsp(r)&&ci>=2&&ci<=7;
+const sidePin=(ci,r)=>pinAt(ci<5?1:8,r);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(id,html,cls)=>{const m=document.getElementById(id);m.className='msg'+(cls?' '+cls:'');m.innerHTML=html};
+
+function wirePath(w,ci,r,i){
+  const px=JP[w.k], hx=CX[ci], hy=ry(r), lane=ci>=5?(w.lane2||w.lane):w.lane, my=JY-18-i*8;
+  return `<path d="M${px} ${JY} V${my} H${lane} V${hy} H${hx}" fill="none" stroke="${w.c}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="6" fill="${w.c}" stroke="#fff" stroke-width="2"/>`;
+}
+
+function render(){
+  const showEsp=step>1, wires=step==4?SOLN:(step==3?placed:{});
+  let g=sel1;
+  let s=`<rect x="22" y="26" width="396" height="${ry(ROWS)+24-26}" rx="8" fill="#f8f8f6" stroke="#cdcdc8"/>`;
+  s+=`<rect x="206" y="34" width="28" height="${ry(ROWS)-12}" rx="4" fill="#dcdcd6"/>`;
+  COLS.forEach((c,i)=>{s+=`<text x="${CX[i]}" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#888">${c}</text>`});
+  [['#d33',40],['#36c',58],['#d33',382],['#36c',400]].forEach(([c,x])=>{s+=`<line x1="${x}" y1="38" x2="${x}" y2="${ry(ROWS)+8}" stroke="${c}" stroke-width="1.2" opacity=".45"/>`});
+  // group highlight (lesson 1)
+  if(step==1&&g){
+    if(g.rail!=null) s+=`<rect x="${RX[g.rail]-9}" y="${ry(1)-11}" width="18" height="${ry(ROWS)-ry(1)+22}" rx="6" fill="#ffd54a" opacity=".8"/>`;
+    else {const x0=g.ci<5?CX[0]:CX[5];s+=`<rect x="${x0-11}" y="${ry(g.r)-11}" width="110" height="22" rx="6" fill="#ffd54a" opacity=".85"/>`}
+  }
+  for(let r=1;r<=ROWS;r++){
+    const y=ry(r);
+    if(step<3)s+=`<text x="84" y="${y+4}" text-anchor="end" font-size="11" fill="#999">${r}</text>`;
+    CX.forEach((x,ci)=>{
+      if(showEsp&&(covered(ci,r)||pinAt(ci,r)))return;
+      const click=step==1||step==3;
+      s+=`<rect x="${x-9}" y="${y-9}" width="18" height="18" fill="transparent" ${click?`data-h="${ci},${r}" style="cursor:pointer"`:''}/><rect x="${x-4.5}" y="${y-4.5}" width="9" height="9" rx="1.5" fill="#545a60" pointer-events="none"/>`;
+    });
+    RX.forEach((x,ri)=>{if(r%6)s+=`<rect x="${x-9}" y="${y-9}" width="18" height="18" fill="transparent" ${step==1||step==3?`data-rail="${ri}" style="cursor:pointer"`:''}/><rect x="${x-3.5}" y="${y-3.5}" width="7" height="7" rx="1.5" fill="#8b9096" pointer-events="none"/>`});
+  }
+  if(showEsp){
+    const t=ry(E0)-15,b=ry(E1)+15;
+    s+=`<rect x="110" y="${t}" width="220" height="${b-t}" rx="7" fill="#1b1d20"/>`;
+    s+=`<rect x="170" y="${t+10}" width="100" height="120" rx="4" fill="#9ba1a7"/><text x="220" y="${t+76}" text-anchor="middle" font-size="16" font-weight="800" fill="#1b1d20">ESP-32</text>`;
+    s+=`<rect x="203" y="${b-6}" width="34" height="22" rx="3" fill="#c3c7cb" stroke="#7d8287"/><text x="220" y="${b+32}" text-anchor="middle" font-size="12" font-weight="700" fill="#555">USB</text>`;
+    for(let i=0;i<15;i++){
+      const y=ry(E0+i);
+      [[CX[1],LP[i],'start',11],[CX[8],RP[i],'end',-11]].forEach(([x,n,a,dx])=>{
+        const need=NEED.has(n), on=sel2===n, vin=n=='VIN';
+        if(need&&step==2)s+=`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#4fd08a" stroke-width="2.5"/>`;
+        s+=`<circle cx="${x}" cy="${y}" r="5.5" fill="${on?'#fff':vin?'#ff6b5e':'#d4a92a'}" stroke="#1b1d20" ${step==2?`data-pin="${n}" style="cursor:pointer"`:''}/>`;
+        if(step==2)s+=`<circle cx="${x}" cy="${y}" r="11" fill="transparent" data-pin="${n}" style="cursor:pointer"/>`;
+        s+=`<text x="${x+dx}" y="${y+4}" text-anchor="${a}" font-size="${need||vin?13:11}" font-weight="${need||vin?800:500}" fill="${vin?'#ff8a80':need?'#fff':'#8c9198'}" pointer-events="none">${n}</text>`;
+      });
+    }
+  }
+  if(step>=3){
+    s+=`<rect x="120" y="${JY}" width="200" height="56" rx="6" fill="#1b1d20"/><circle cx="220" cy="${JY+34}" r="15" fill="#333" stroke="#555" stroke-width="3"/>`;
+    s+=`<text x="330" y="${JY+36}" font-size="13" font-weight="700" fill="#555">Joystick</text>`;
+    W.forEach((w,i)=>{const p=wires[w.k];if(p)s+=wirePath(w,p[0],p[1],i)});
+    Object.entries(JP).forEach(([n,x])=>{s+=`<rect x="${x-5}" y="${JY-6}" width="10" height="12" fill="#d4a92a"/><text x="${x}" y="${JY+20}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${n}</text>`});
+  }
+  sv.innerHTML=s;
+}
+
+function holeName(ci,r){return COLS[ci]+r}
+
+sv.addEventListener('click',e=>{
+  const h=e.target.closest('[data-h]'), rl=e.target.closest('[data-rail]'), p=e.target.closest('[data-pin]');
+  if(step==1){
+    if(rl){sel1={rail:+rl.dataset.rail};say('m1','That\'s a <b>power rail</b>. All the holes in this long strip hold hands, top to bottom. We don\'t need the rails for this build.');}
+    else if(h){const [ci,r]=h.dataset.h.split(',').map(Number);sel1={ci,r};const side=ci<5?COLS[0]+' to '+COLS[4]:COLS[5]+' to '+COLS[9];say('m1',`Hole <b>${holeName(ci,r)}</b> holds hands with the other holes <b>${side}</b> in row <b>${r}</b>. The holes across the gap are not joined.`);}
+    render();
+  } else if(step==2&&p){
+    sel2=p.dataset.pin;const [cls,t]=INFO[sel2]||['','<b>'+esc(sel2)+'</b> is a general-purpose pin. Not used in this build.'];say('m2',t,cls);render();
+  } else if(step==3){
+    const w=W[cur];
+    if(!w){say('m3','All 5 are done. Go to lesson 4.','ok');return}
+    if(rl){say('m3','That\'s a power rail. Our wires go into a hole <b>beside an ESP32 leg</b>.','bad');return}
+    if(!h)return;
+    const [ci,r]=h.dataset.h.split(',').map(Number);
+    if(Object.values(placed).some(q=>q[0]==ci&&q[1]==r)){say('m3','Another wire is already in that hole. Pick an empty one.','bad');return}
+    const pin=sidePin(ci,r);
+    if(!pin){say('m3',`Hole ${holeName(ci,r)} isn't touching any ESP32 leg. Look for the row of the <b>${w.t}</b> leg.`,'bad');return}
+    if(pin=='VIN'){say('m3','<b>Stop!</b> That hole holds hands with <b>VIN (5V)</b>. Putting a joystick wire there can damage the ESP32. Try again.','bad');return}
+    if(pin==w.t){placed[w.k]=[ci,r];say('m3',`Yes! The ${w.n.toLowerCase()} wire in <b>${holeName(ci,r)}</b> holds hands with <b>${w.t}</b>.`,'ok');cur=W.findIndex(x=>!placed[x.k]);if(cur<0){cur=W.length;say('m3','<b>All 5 wires placed correctly.</b> You understand it. Go to lesson 4 and do it on the real board.','ok')}lists();render()}
+    else say('m3',`Close, but hole ${holeName(ci,r)} holds hands with <b>${esc(pin)}</b>, not <b>${w.t}</b>. Find the <b>${w.t}</b> leg and use the free hole in its row, on the same side of the gap.`,'bad');
+  }
+});
+
+function lists(){
+  const n=Object.keys(placed).length;
+  document.getElementById('pb').style.width=n/5*100+'%';
+  document.getElementById('pc').textContent=`${n} of 5 placed`;
+  document.getElementById('wl').innerHTML=W.map((w,i)=>`<button type="button" data-w="${i}" aria-pressed="${i==cur}" class="${placed[w.k]?'done':''}"><span class="dot" style="background:${w.c}"></span><span>${w.n} wire: joystick <b>${w.k}</b> → ESP32 <b>${w.t}</b></span><span class="st">${placed[w.k]?'Done ✓':i==cur?'Placing…':''}</span></button>`).join('');
+}
+document.getElementById('wl').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const i=+b.dataset.w;const w=W[i];if(placed[w.k]){delete placed[w.k]}cur=i;say('m3',`Now place the <b>${w.n.toLowerCase()}</b> wire: tap the free hole beside the <b>${w.t}</b> leg.`);lists();render()});
+document.getElementById('reset').addEventListener('click',()=>{placed={};cur=0;say('m3','Start with the yellow wire.');lists();render()});
+
+const CHK=['Unplug the USB cable from the ESP32','Seat the ESP32 across the middle gap, USB toward you, legs pressed fully in','All five wires go on the LEFT side (the side with free holes). Nothing goes on the right side','Push the 5 wires onto the joystick pins (hole end on the joystick)','Put each wire in the free hole beside its ESP32 leg, same side of the gap, exactly like the drawing','Check that nothing is beside VIN (bottom-left leg)','Plug the USB back in and tell Claude "wired"'];
+const chk=document.getElementById('chk');
+chk.innerHTML=CHK.map((t,i)=>`<li><label><input type="checkbox" id="c${i}"><span>${t}</span></label></li>`).join('');
+chk.addEventListener('change',()=>{const n=chk.querySelectorAll('input:checked').length;say('m4',n==7?'<b>All done.</b> Tell Claude "wired" and I\'ll test it.':`${n} of 7 done.`,n==7?'ok':'')});
+
+document.getElementById('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-s]');if(!b)return;step=+b.dataset.s;
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!=step);
+  render();
+});
+lists();render();
+}
+</script>
+</body>
+</html>
